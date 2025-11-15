@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>La rachaaaaa</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Montserrat:wght@600;800&display=swap');
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(to top, #87CEEB, #E0F7FA, #FFFFFF);
+            overflow: hidden;
+            position: relative;
+            color: #333;
+            transition: background 2s ease;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* === CONTADOR RESPONSIVO EN UNA SOLA LÍNEA === */
+        .countdown {
+            position: absolute;
+            top: 12px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(255, 255, 255, 0.78);
+            backdrop-filter: blur(10px);
+            padding: 10px 16px;
+            border-radius: 18px;
+            border: 1px solid rgba(135, 206, 235, 0.5);
+            box-shadow: 
+                0 6px 24px rgba(0,0,0,0.1),
+                inset 0 0 16px rgba(135, 206, 235, 0.2);
+            z-index: 100;
+            text-align: center;
+            font-weight: 800;
+            max-width: 95%;
+            width: fit-content;
+            white-space: nowrap;
+        }
+
+        .countdown-title {
+            font-family: 'Dancing Script', cursive;
+            font-size: clamp(18px, 4.5vw, 24px);
+            margin-bottom: 4px;
+            color: #000000;
+            text-shadow: 0 0 8px rgba(30, 144, 255, 0.5);
+            letter-spacing: 1px;
+        }
+
+        .countdown-timer {
+            font-size: clamp(18px, 4.8vw, 28px);
+            letter-spacing: 2px;
+            color: #1E90FF;
+            text-shadow: 
+                0 0 10px rgba(30, 144, 255, 0.6),
+                0 0 18px rgba(135, 206, 235, 0.4);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 5px;
+            flex-wrap: nowrap;
+            overflow: hidden;
+        }
+
+        .countdown-timer span {
+            background: rgba(255, 255, 255, 0.88);
+            padding: 6px 10px;
+            border-radius: 9px;
+            min-width: 50px;
+            font-weight: 800;
+            border: 1px solid rgba(135, 206, 235, 0.6);
+            box-shadow: 0 0 10px rgba(30, 144, 255, 0.2);
+            font-size: clamp(18px, 4.5vw, 26px);
+            white-space: nowrap;
+        }
+
+        .countdown-timer .big {
+            font-size: clamp(28px, 7vw, 38px);
+            min-width: 70px;
+            background: linear-gradient(145deg, #1E90FF, #00BFFF);
+            color: #fff;
+            text-shadow: 0 0 14px #00BFFF;
+        }
+
+        .countdown-timer .label {
+            font-size: clamp(9px, 2.5vw, 11px);
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            color: #1E90FF;
+            min-width: auto;
+            background: none;
+            box-shadow: none;
+            border: none;
+            padding: 0 2px;
+        }
+
+        /* === SUELO RESPONSIVO === */
+        .soil {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: clamp(80px, 18vh, 120px);
+            background: #5D4037;
+            z-index: 2;
+            overflow: hidden;
+            box-shadow: inset 0 10px 20px rgba(0,0,0,0.5);
+        }
+
+        .grass-layer {
+            position: absolute;
+            bottom: calc(clamp(80px, 18vh, 120px) - 12px);
+            left: 0;
+            width: 100%;
+            height: 12px;
+            background: linear-gradient(to top, #4CAF50, #66BB6A);
+            opacity: 0.9;
+            z-index: 3;
+            box-shadow: 0 -2px 8px rgba(0,0,0,0.3);
+            transition: height 2s ease-out, bottom 2s ease-out;
+        }
+
+        /* === SEMILLA RESPONSIVA === */
+        .seed { 
+            position: absolute; 
+            top: 60px; 
+            left: 50%; 
+            transform: translateX(-50%); 
+            width: clamp(40px, 12vw, 50px); 
+            height: clamp(56px, 16vw, 70px); 
+            background: radial-gradient(circle at 30% 30%, #8B4513, #654321); 
+            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; 
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3), inset 0 0 15px rgba(255,255,255,0.2); 
+            z-index: 10; 
+            animation: float-seed 3s ease-in-out infinite; 
+            transition: all 1.5s cubic-bezier(0.68, -0.55, 0.27, 1.55), opacity 0.8s ease-out; 
+        }
+        @keyframes float-seed { 0%,100%{transform:translateX(-50%) translateY(0)} 50%{transform:translateX(-50%) translateY(-10px)} }
+        .seed::after { 
+            content:'🌱'; 
+            position:absolute; 
+            top:50%; left:50%; 
+            transform:translate(-50%,-50%); 
+            font-size: clamp(22px, 7vw, 28px); 
+        }
+
+        /* === GIRASOL RESPONSIVO === */
+        .sunflower { 
+            position: absolute; 
+            width: clamp(36px, 10vw, 45px); 
+            height: clamp(36px, 10vw, 45px); 
+            background: url('monocorriendo.png') center/contain no-repeat; 
+            z-index: 5; 
+            filter: drop-shadow(0 0 10px #FFD700); 
+            pointer-events: none; 
+            transition: opacity 0.6s ease-out;
+            opacity: 1;
+            transform: translate(0, 0);
+        }
+
+        /* === RASTRO === */
+        .fire-particle { 
+            position: absolute; 
+            width: clamp(6px, 2vw, 8px); 
+            height: clamp(6px, 2vw, 8px); 
+            background: radial-gradient(circle, #FFD700, #FFA500, #FF8C00); 
+            border-radius: 50%; 
+            box-shadow: 0 0 12px #FFD700, 0 0 20px #FFA500; 
+            pointer-events: none; 
+            animation: fire-fade 1.2s ease-out forwards; 
+        }
+        @keyframes fire-fade { 0%{opacity:1;transform:scale(1)} 100%{opacity:0;transform:scale(0.3)} }
+
+        /* === TEXTO 365 🔥 RESPONSIVO === */
+        .fire-text { 
+            position: absolute; 
+            top: 50%; 
+            left: 50%; 
+            transform: translate(-50%, -50%); 
+            font-family: 'Dancing Script', cursive; 
+            font-size: clamp(80px, 25vw, 140px); 
+            font-weight: 700; 
+            color: #FFD700; 
+            text-shadow: 0 0 20px #FFA500, 0 0 40px #FF8C00, 0 0 60px #FFD700; 
+            opacity: 0; 
+            z-index: 15; 
+            animation: fire-pulse 3s ease-in-out forwards; 
+            white-space: nowrap;
+        }
+        @keyframes fire-pulse { 0%{opacity:0;transform:translate(-50%,-50%) scale(0.8)} 20%,80%{opacity:1;transform:translate(-50%,-50%) scale(1)} 100%{opacity:0;transform:translate(-50%,-50%) scale(1.1)} }
+
+        /* === ÁRBOL SVG ¡GRANDE EN MÓVIL! === */
+        .tree-svg {
+            position: absolute;
+            bottom: clamp(80px, 18vh, 120px);
+            left: 50%;
+            transform: translateX(-50%);
+            width: clamp(280px, 92vw, 340px);
+            height: clamp(360px, 82vh, 440px);
+            opacity: 0;
+            transition: opacity 0.5s ease-out;
+            z-index: 3;
+        }
+        .tree-svg.growing {
+            opacity: 1;
+        }
+
+        .tree-svg svg {
+            width: 100%;
+            height: 100%;
+            overflow: visible;
+        }
+
+        .tree-svg .trunk {
+            stroke: #8B4513;
+            stroke-width: clamp(18px, 5.5vw, 26px);
+            fill: none;
+            stroke-dasharray: 0 400;
+            animation: grow-trunk 2s ease-in-out forwards;
+        }
+
+        .tree-svg .branch {
+            stroke: #8B4513;
+            stroke-width: clamp(9px, 3vw, 14px);
+            fill: none;
+            opacity: 0;
+            transform-origin: center;
+            animation: grow-branch 1s ease-in-out forwards;
+        }
+
+        .tree-svg .leaf {
+            fill: #228B22;
+            opacity: 0;
+            transform-origin: center;
+            animation: appear-leaf 1s ease-in-out forwards;
+            rx: clamp(18px, 5.5vw, 24px);
+            ry: clamp(11px, 3.5vw, 16px);
+        }
+
+        /* === FOTOS COMO ELEMENTOS HTML SEPARADOS === */
+        .photo-container {
+            position: absolute;
+            z-index: 20;
+            width: clamp(52px, 15vw, 62px);
+            height: clamp(52px, 15vw, 62px);
+            border-radius: 50%;
+            opacity: 0;
+            transform-origin: center;
+            animation: none;
+            pointer-events: auto;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .photo-container::before {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: rgba(255, 215, 0, 0.3);
+            box-shadow: 0 0 18px rgba(255,215,0,0.9);
+            z-index: -1;
+            transition: all 0.3s ease;
+        }
+
+        .photo-container:hover::before,
+        .photo-container:active::before {
+            background: rgba(255, 215, 0, 0.5);
+            box-shadow: 0 0 25px rgba(255,215,0,1);
+            transform: scale(1.1);
+        }
+
+        .photo-img {
+            width: 90%;
+            height: 90%;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid #FFD700;
+            transition: transform 0.2s ease;
+        }
+
+        .photo-container:hover .photo-img,
+        .photo-container:active .photo-img {
+            transform: scale(1.1);
+        }
+
+        @keyframes grow-trunk {
+            from { stroke-dasharray: 0 400; }
+            to { stroke-dasharray: 400 0; }
+        }
+        @keyframes grow-branch {
+            from { opacity: 0; transform: scale(0); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        @keyframes appear-leaf {
+            from { opacity: 0; transform: scale(0); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        @keyframes appear-photo {
+            from { opacity: 0; transform: scale(0) translateY(10px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        /* === MODAL DE FOTO === */
+        .photo-modal {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.85);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.4s ease, visibility 0.4s ease;
+            padding: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        .photo-modal.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-image {
+            width: clamp(200px, 80vw, 300px);
+            height: clamp(200px, 80vw, 300px);
+            border-radius: 20px;
+            object-fit: cover;
+            border: 4px solid #FFD700;
+            box-shadow: 0 0 30px rgba(255,215,0,0.8);
+            margin-bottom: 20px;
+            animation: modal-pop 0.5s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+        }
+
+        .modal-text {
+            font-family: 'Dancing Script', cursive;
+            font-size: clamp(20px, 6vw, 28px);
+            color: #FFD700;
+            text-align: center;
+            text-shadow: 0 0 15px #FFA500;
+            max-width: 90%;
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fade-up 0.6s ease-out 0.3s forwards;
+        }
+
+        @keyframes modal-pop {
+            0% { transform: scale(0.3); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        @keyframes fade-up {
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* === MEDIA QUERIES MÓVIL === */
+        @media (max-width: 480px) {
+            .countdown { 
+                padding: 8px 12px; 
+                top: 6px; 
+                border-radius: 16px;
+            }
+            .countdown-title { font-size: 19px; margin-bottom: 3px; }
+            .countdown-timer { gap: 3px; letter-spacing: 1.5px; }
+            .countdown-timer span { padding: 5px 8px; min-width: 44px; font-size: 19px; }
+            .countdown-timer .big { min-width: 60px; font-size: 30px; }
+            .countdown-timer .label { font-size: 9px; }
+
+            .tree-svg {
+                width: clamp(260px, 88vw, 320px);
+                height: clamp(340px, 78vh, 400px);
+            }
+
+            .photo-container {
+                width: clamp(48px, 14vw, 58px);
+                height: clamp(48px, 14vw, 58px);
+            }
+        }
+
+        @media (max-height: 600px) {
+            .tree-svg {
+                width: clamp(240px, 84vw, 300px);
+                height: clamp(320px, 74vh, 380px);
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- CONTADOR -->
+    <div class="countdown">
+        <div class="countdown-title">Dias de rachaa!</div>
+        <div class="countdown-timer">
+            <span class="big" id="totalDays">0</span>
+            <span class="label">+</span>
+            <span id="hours">00</span><span class="label">h</span>
+            <span id="minutes">00</span><span class="label">m</span>
+            <span id="seconds">00</span><span class="label">s</span>
+        </div>
+    </div>
+
+    <!-- SUELO -->
+    <div class="soil">
+        <div class="grass-layer"></div>
+    </div>
+
+    <!-- SEMILLA -->
+    <div class="seed" id="seed"></div>
+
+    <!-- GIRASOL -->
+    <div class="sunflower" id="sunflower"></div>
+
+    <!-- RASTRO -->
+    <div id="trailContainer" style="position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:1;"></div>
+
+    <!-- TEXTO 365 -->
+    <div class="fire-text" id="fireText">365 🔥</div>
+
+    <!-- ÁRBOL SVG -->
+    <div class="tree-svg" id="tree">
+        <svg viewBox="0 0 300 400" preserveAspectRatio="xMidYMid meet">
+            <!-- Tronco -->
+            <path class="trunk" d="M150 400 L150 200" />
+
+            <!-- Ramas -->
+            <path class="branch" d="M150 200 L150 120" style="animation-delay: 0.2s;" />
+            <path class="branch" d="M150 200 L180 140" style="animation-delay: 0.3s;" />
+            <path class="branch" d="M150 200 L200 180" style="animation-delay: 0.4s;" />
+            <path class="branch" d="M150 200 L180 220" style="animation-delay: 0.5s;" />
+            <path class="branch" d="M150 200 L150 280" style="animation-delay: 0.6s;" />
+            <path class="branch" d="M150 200 L120 220" style="animation-delay: 0.7s;" />
+            <path class="branch" d="M150 200 L100 180" style="animation-delay: 0.8s;" />
+            <path class="branch" d="M150 200 L120 140" style="animation-delay: 0.9s;" />
+
+            <!-- Hojas -->
+            <ellipse class="leaf" cx="150" cy="110" rx="15" ry="10" style="animation-delay: 1.0s;" />
+            <ellipse class="leaf" cx="185" cy="130" rx="15" ry="10" style="animation-delay: 1.1s;" />
+            <ellipse class="leaf" cx="210" cy="175" rx="15" ry="10" style="animation-delay: 1.2s;" />
+            <ellipse class="leaf" cx="185" cy="230" rx="15" ry="10" style="animation-delay: 1.3s;" />
+            <ellipse class="leaf" cx="150" cy="290" rx="15" ry="10" style="animation-delay: 1.4s;" />
+            <ellipse class="leaf" cx="115" cy="230" rx="15" ry="10" style="animation-delay: 1.5s;" />
+            <ellipse class="leaf" cx="90" cy="175" rx="15" ry="10" style="animation-delay: 1.6s;" />
+            <ellipse class="leaf" cx="115" cy="130" rx="15" ry="10" style="animation-delay: 1.7s;" />
+        </svg>
+    </div>
+
+    <!-- FOTOS COMO ELEMENTOS HTML SEPARADOS -->
+    <div class="photo-container" id="photo1" style="animation-delay: 1.8s;" data-text="Un ramito de girasoles para ti <3">
+        <img class="photo-img" src="" alt="Foto">
+    </div>
+    <div class="photo-container" id="photo2" style="animation-delay: 1.9s;" data-text="Yo perdido viendo sus ojitos bellos jajsdja💕">
+        <img class="photo-img" src="" alt="Foto">
+    </div>
+    <div class="photo-container" id="photo3" style="animation-delay: 2.0s;" data-text="Abracito por mantener la racha mucho tiempo🫂?">
+        <img class="photo-img" src="" alt="Foto">
+    </div>
+    <div class="photo-container" id="photo4" style="animation-delay: 2.1s;" data-text="365 dias, 5 enojos y con ganas de seguir estando 💕">
+        <img class="photo-img" src="" alt="Foto">
+    </div>
+    <div class="photo-container" id="photo5" style="animation-delay: 2.2s;" data-text="Otro abracito antes de irse? :)">
+        <img class="photo-img" src="" alt="Foto">
+    </div>
+    <div class="photo-container" id="photo6" style="animation-delay: 2.3s;" data-text="Aunque se me enoje, y no me quiera seguire estando, nunca cambie✨">
+        <img class="photo-img" src="" alt="Foto">
+    </div>
+    <div class="photo-container" id="photo7" style="animation-delay: 2.4s;" data-text="Si me pierde la rachita me enojo :/">
+        <img class="photo-img" src="" alt="Foto">
+    </div>
+    <div class="photo-container" id="photo8" style="animation-delay: 2.5s;" data-text="Siempre corriendo activando la racha aunque me olvide 🤭🚀">
+        <img class="photo-img" src="" alt="Foto">
+    </div>
+
+    <!-- MODAL DE FOTO -->
+    <div class="photo-modal" id="photoModal">
+        <img class="modal-image" id="modalImage" src="" alt="Foto">
+        <div class="modal-text" id="modalText"></div>
+    </div>
+
+    <script>
+        // === FECHA INICIAL (CÁMBIAME AQUÍ) ===
+        const startDate = new Date('2024-11-15T00:00:00'); // ¡Cambia esta fecha!
+
+        const totalDaysSpan = document.getElementById('totalDays');
+        const hoursSpan = document.getElementById('hours');
+        const minutesSpan = document.getElementById('minutes');
+        const secondsSpan = document.getElementById('seconds');
+
+        function updateUptime() {
+            const now = new Date();
+            const diff = now - startDate;
+
+            if (diff < 0) {
+                totalDaysSpan.textContent = '0';
+                hoursSpan.textContent = '00';
+                minutesSpan.textContent = '00';
+                secondsSpan.textContent = '00';
+                return;
+            }
+
+            const totalDays = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+
+            totalDaysSpan.textContent = totalDays.toString();
+            hoursSpan.textContent = hours.toString().padStart(2, '0');
+            minutesSpan.textContent = minutes.toString().padStart(2, '0');
+            secondsSpan.textContent = seconds.toString().padStart(2, '0');
+
+            // Celebración al llegar a 365
+            if (totalDays >= 365 && !window.celebrated) {
+                window.celebrated = true;
+                document.body.style.background = 'linear-gradient(to top, #87CEEB, #B0E0E6, #FFFFFF)';
+                document.body.style.transition = 'background 3s ease';
+
+                const grass = document.querySelector('.grass-layer');
+                grass.style.height = '25px';
+                grass.style.bottom = 'calc(clamp(80px, 18vh, 120px) - 25px)';
+                grass.style.background = 'linear-gradient(to top, #2E7D32, #4CAF50, #66BB6A)';
+
+                for (let i = 0; i < 80; i++) {
+                    setTimeout(() => {
+                        const confetti = document.createElement('div');
+                        confetti.style.position = 'absolute';
+                        confetti.style.width = '10px';
+                        confetti.style.height = '10px';
+                        confetti.style.background = '#FFD700';
+                        confetti.style.borderRadius = '50%';
+                        confetti.style.left = Math.random() * window.innerWidth + 'px';
+                        confetti.style.top = '-20px';
+                        confetti.style.boxShadow = '0 0 15px #FFD700';
+                        confetti.style.animation = 'confetti-fall 3s ease-out forwards';
+                        document.body.appendChild(confetti);
+                        setTimeout(() => confetti.remove(), 3000);
+                    }, i * 50);
+                }
+
+                const style = document.createElement('style');
+                style.textContent = `
+                    @keyframes confetti-fall {
+                        0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+                        100% { transform: translateY(${window.innerHeight + 50}px) rotate(720deg); opacity: 0; }
+                    }
+                `;
+                document.head.appendChild(style);
+            }
+        }
+
+        setInterval(updateUptime, 1000);
+        updateUptime();
+
+        // === ANIMACIÓN + MODAL (TODAS LAS FOTOS TOQUEABLES) ===
+		document.addEventListener('DOMContentLoaded', () => {
+			const sunflower = document.getElementById('sunflower');
+			const seed = document.getElementById('seed');
+			const trailContainer = document.getElementById('trailContainer');
+			const tree = document.getElementById('tree');
+			const photoContainers = document.querySelectorAll('.photo-container');
+			const modal = document.getElementById('photoModal');
+			const modalImage = document.getElementById('modalImage');
+			const modalText = document.getElementById('modalText');
+
+			const photoUrls = [
+				'ramo2.png',
+				'mono3.png',
+				'abrazo2.png',
+				'ramo.png',
+				'abrazo.png',
+				'mono1.png',
+				'mono2.png',
+				'corriendo.png'
+			];
+
+			// Posiciones de las fotos (coordenadas relativas al árbol) - MÁS SEPARADAS
+			const photoPositions = [
+				{ x: 120, y: 100 },   // photo1 - arriba izquierda
+				{ x: 180, y: 100 },   // photo2 - arriba derecha  
+				{ x: 220, y: 150 },  // photo3 - derecha arriba
+				{ x: 200, y: 230 },  // photo4 - derecha abajo
+				{ x: 150, y: 300 },  // photo5 - abajo centro
+				{ x: 100, y: 230 },  // photo6 - izquierda abajo
+				{ x: 70, y: 150 },   // photo7 - izquierda arriba
+				{ x: 150, y: 180 }   // photo8 - centro izquierda
+			];
+
+			// Configurar las fotos (PERO NO ACTIVARLAS AÚN)
+			photoContainers.forEach((container, i) => {
+				const img = container.querySelector('.photo-img');
+				img.src = photoUrls[i % photoUrls.length];
+				
+				// Añadir eventos de toque y clic
+				container.addEventListener('click', handlePhotoClick);
+				container.addEventListener('touchstart', handlePhotoClick, { passive: true });
+			});
+
+			function handlePhotoClick(e) {
+				e.preventDefault();
+				e.stopPropagation();
+				
+				const text = this.getAttribute('data-text') || '❤️';
+				const img = this.querySelector('.photo-img');
+
+				modalImage.src = img.src;
+				modalText.textContent = text;
+				modal.classList.add('active');
+
+				clearTimeout(window.modalTimeout);
+				window.modalTimeout = setTimeout(() => {
+					modal.classList.remove('active');
+				}, 4000);
+			}
+
+			modal.addEventListener('click', (e) => {
+				if (e.target === modal) {
+					modal.classList.remove('active');
+					clearTimeout(window.modalTimeout);
+				}
+			});
+
+			// Posicionar y activar las fotos cuando el árbol crezca
+			function positionAndShowPhotos() {
+				const treeRect = tree.getBoundingClientRect();
+				const treeSvg = tree.querySelector('svg');
+				const svgRect = treeSvg.getBoundingClientRect();
+				
+				// Factor de escala entre el viewBox del SVG y el tamaño real en pantalla
+				const scaleX = svgRect.width / 300; // 300 es el ancho del viewBox
+				const scaleY = svgRect.height / 400; // 400 es el alto del viewBox
+				
+				photoContainers.forEach((container, i) => {
+					const pos = photoPositions[i];
+					// Calcular posición absoluta en la pantalla
+					const absoluteX = treeRect.left + (pos.x * scaleX) - (container.offsetWidth / 2);
+					const absoluteY = treeRect.top + (pos.y * scaleY) - (container.offsetHeight / 2);
+					
+					container.style.left = `${absoluteX}px`;
+					container.style.top = `${absoluteY}px`;
+					
+					// ACTIVAR LA ANIMACIÓN DE CADA FOTO CON SU DELAY CORRESPONDIENTE
+					container.style.animation = `appear-photo 1s ease-in-out forwards`;
+					container.style.animationDelay = `${1.8 + i * 0.1}s`;
+				});
+			}
+
+			// === ANIMACIÓN DEL GIRASOL ===
+			const waitForSeed = setInterval(() => {
+				const seedRect = seed.getBoundingClientRect();
+				if (seedRect.width > 0 && seedRect.height > 0) {
+					clearInterval(waitForSeed);
+					startAnimation();
+				}
+			}, 50);
+
+			function startAnimation() {
+				const startX = window.innerWidth / 2;
+				const startY = window.innerHeight - 80;
+				const endX = seed.offsetLeft + seed.offsetWidth / 2;
+				const endY = seed.offsetTop + seed.offsetHeight / 2;
+
+				const points = [];
+				const numPoints = 10;
+				points.push({ x: startX, y: startY });
+
+				for (let i = 1; i < numPoints - 1; i++) {
+					const progress = i / (numPoints - 1);
+					const baseX = startX + (endX - startX) * progress;
+					const baseY = startY + (endY - startY) * progress;
+					const deviation = 80 + Math.random() * 150;
+					const angle = Math.random() * Math.PI * 2;
+					points.push({
+						x: baseX + Math.cos(angle) * deviation,
+						y: baseY + Math.sin(angle) * deviation * 0.6
+					});
+				}
+				points.push({ x: endX, y: endY });
+
+				let totalDist = 0;
+				for (let i = 1; i < points.length; i++) {
+					const dx = points[i].x - points[i - 1].x;
+					const dy = points[i].y - points[i - 1].y;
+					totalDist += Math.sqrt(dx * dx + dy * dy);
+				}
+				const speed = 200;
+				const duration = totalDist / speed;
+
+				let keyframes = '';
+				points.forEach((p, i) => {
+					const percent = (i / (points.length - 1) * 100).toFixed(2);
+					keyframes += `${percent}% { transform: translate(${p.x - startX}px, ${p.y - startY}px); }\n`;
+				});
+
+				const style = document.createElement('style');
+				style.textContent = `
+					@keyframes travel {
+						0% { transform: translate(0,0); opacity: 1; }
+						${keyframes}
+						100% { transform: translate(${endX - startX}px, ${endY - startY}px); opacity: 1; }
+					}
+				`;
+				document.head.appendChild(style);
+
+				const sunflowerSize = parseFloat(getComputedStyle(sunflower).width);
+				sunflower.style.left = `${startX - sunflowerSize / 2}px`;
+				sunflower.style.top = `${startY - sunflowerSize / 2}px`;
+				sunflower.style.opacity = '1';
+				sunflower.style.animation = `travel ${duration}s cubic-bezier(0.4, 0, 0.6, 1) forwards`;
+
+				let lastTrail = 0;
+				const trailFreq = 50;
+				const trailInterval = setInterval(() => {
+					const rect = sunflower.getBoundingClientRect();
+					const x = rect.left + rect.width / 2;
+					const y = rect.top + rect.height / 2;
+					if (performance.now() - lastTrail > trailFreq) {
+						const p = document.createElement('div');
+						p.classList.add('fire-particle');
+						p.style.left = `${x}px`;
+						p.style.top = `${y}px`;
+						const size = 6 + Math.random() * 4;
+						p.style.width = p.style.height = `${size}px`;
+						trailContainer.appendChild(p);
+						setTimeout(() => p.remove(), 1200);
+						lastTrail = performance.now();
+					}
+				}, trailFreq);
+
+				setTimeout(() => {
+					clearInterval(trailInterval);
+					sunflower.style.opacity = '0';
+					setTimeout(() => { sunflower.style.display = 'none'; }, 600);
+
+					const soilHeight = parseFloat(getComputedStyle(document.querySelector('.soil')).height);
+					seed.style.top = `${window.innerHeight - soilHeight - 60}px`;
+					seed.style.transition = 'top 1.2s cubic-bezier(0.68, -0.55, 0.27, 1.55)';
+
+					setTimeout(() => {
+						tree.classList.add('growing');
+						seed.style.opacity = '0';
+						setTimeout(() => { 
+							seed.style.display = 'none'; 
+							// POSICIONAR Y MOSTRAR LAS FOTOS DESPUÉS DE QUE EL ÁRBOL CREZCA
+							setTimeout(positionAndShowPhotos, 100);
+						}, 800);
+					}, 1300);
+				}, duration * 1000 + 200);
+			}
+
+			// Reposicionar las fotos cuando cambie el tamaño de la ventana
+			window.addEventListener('resize', positionAndShowPhotos);
+		});
+    </script>
+</body>
+</html>

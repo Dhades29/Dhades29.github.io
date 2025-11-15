@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Regalo :3</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&display=swap');
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(to bottom, #1a1a2e, #16213e);
+            perspective: 1800px;
+            font-family: 'Dancing Script', cursive;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        .scene {
+            position: relative;
+            width: clamp(280px, 85vw, 320px);
+            height: clamp(280px, 85vw, 320px);
+            transform-style: preserve-3d;
+            transform: rotateX(58deg) scale(1.1);
+        }
+
+        /* === CAJA 3D === */
+        .gift-box {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            transform-style: preserve-3d;
+            cursor: pointer;
+            transition: transform 0.5s ease;
+        }
+
+        .gift-box.open {
+            transform: translateZ(-30px) scale(0.95);
+        }
+
+        .box-face {
+            position: absolute;
+            background: #ffffff;
+            border: 1px solid #e0e0e0;
+            box-shadow: 
+                0 12px 35px rgba(0,0,0,0.18),
+                inset 0 0 25px rgba(255,255,255,0.9);
+            backface-visibility: hidden;
+        }
+
+        /* === TAPA === */
+        .lid {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(145deg, #ffffff, #e82728);
+            transform: rotateX(90deg) translateZ(160px);
+            transform-origin: bottom center;
+            transition: transform 1.4s cubic-bezier(0.2, 0.9, 0.2, 1);
+            border-radius: 10px 10px 0 0;
+            overflow: hidden;
+            z-index: 10;
+        }
+
+        .gift-box.open .lid {
+            transform: rotateX(170deg) translateZ(160px);
+            box-shadow: 0 -30px 50px rgba(0,0,0,0.35);
+        }
+
+        /* === BASE === */
+        .base {
+            width: 100%;
+            height: 100%;
+            transform: translateZ(0);
+            background: #fdfdfd;
+            border-radius: 0 0 10px 10px;
+            box-shadow: inset 0 0 40px rgba(0,0,0,0.08);
+            z-index: 1;
+        }
+
+        /* === PAREDES === */
+        .front, .back, .left, .right {
+            width: 100%;
+            height: 50%;
+            top: 50%;
+            left: 0;
+            transition: all 1.2s ease 0.6s;
+        }
+
+        .front  { transform: rotateY(0deg)   translateZ(160px); }
+        .back   { transform: rotateY(180deg) translateZ(160px); }
+        .left   { transform: rotateY(-90deg) translateZ(160px); }
+        .right  { transform: rotateY(90deg)  translateZ(160px); }
+
+        .gift-box.open .front  { transform: rotateX(-85deg)  translateZ(80px)  translateY(80px); }
+        .gift-box.open .back   { transform: rotateX(85deg)   translateZ(80px)  translateY(-80px); }
+        .gift-box.open .left   { transform: rotateX(-85deg)  rotateY(-90deg) translateZ(80px) translateY(80px); }
+        .gift-box.open .right  { transform: rotateX(-85deg)  rotateY(90deg)  translateZ(80px) translateY(80px); }
+
+        .gift-box.open .front,
+        .gift-box.open .back,
+        .gift-box.open .left,
+        .gift-box.open .right {
+            opacity: 0.9;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.25);
+        }
+
+        /* === LISTÓN === */
+        .ribbon {
+            position: absolute;
+            background: linear-gradient(145deg, #e82728, #e82728);
+            box-shadow: 0 6px 18px rgba(200,0,0,0.35);
+            z-index: 10;
+        }
+
+        .ribbon-h { width: 100%; height: 55px; top: 50%; transform: translateY(-50%); }
+        .ribbon-v { width: 55px; height: 100%; left: 50%; transform: translateX(-50%); }
+
+        /* === MOÑO === */
+        .bow {
+            position: absolute;
+            width: 110px;
+            height: 75px;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 11;
+            transition: all 1s ease 0.4s;
+        }
+
+        .bow-center, .bow-loop, .bow-tail {
+            position: absolute;
+            background: #ff1744;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+
+        .bow-center {
+            width: 48px; height: 48px;
+            background: radial-gradient(circle, #ff3366 30%, #d50000 70%);
+            border-radius: 50%;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .bow-loop {
+            width: 75px; height: 55px;
+            background: linear-gradient(145deg, #ff4d6b, #ff1744);
+            border-radius: 50%;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        .bow-loop.left  { left: -42px; transform: translateY(-50%) rotate(-18deg); }
+        .bow-loop.right { right: -42px; transform: translateY(-50%) rotate(18deg); }
+
+        .bow-tail {
+            width: 28px; height: 75px;
+            bottom: -38px;
+        }
+
+        .bow-tail.left  { left: 18px; transform: rotate(-28deg); }
+        .bow-tail.right { right: 18px; transform: rotate(28deg); }
+
+        .gift-box.open .bow {
+            transform: translate(-50%, -50%) translateY(-200px) rotateX(-90deg);
+            opacity: 0;
+        }
+
+        /* === LISTÓN CENTRAL QUE CAE === */
+        .center-ribbon {
+            position: absolute;
+            width: 120px;
+            height: 260px;
+            top: 75%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 12;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        .center-ribbon img {
+            width: 100%;
+            height: 100%;
+            filter: drop-shadow(0 5px 15px rgba(255, 255, 255, 0.5));
+        }
+
+        .gift-box.open ~ .center-ribbon {
+            opacity: 1;
+        }
+
+        .center-ribbon.fall {
+            animation: ribbonFall 1.2s forwards ease-in;
+        }
+
+        @keyframes ribbonFall {
+            0% { 
+                transform: translate(-50%, -50%) rotate(0deg);
+                opacity: 1;
+            }
+            100% { 
+                transform: translate(-50%, 600px) rotate(180deg);
+                opacity: 0;
+            }
+        }
+
+        /* === GIRASOL === */
+        .sunflower-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 100;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .sunflower {
+            width: clamp(150px, 45vw, 180px);
+            height: clamp(220px, 65vw, 260px);
+            opacity: 0;
+            transform: translateY(100px) scale(0.5);
+            transition: all 2s cubic-bezier(0.2, 0.9, 0.1, 1);
+        }
+
+        .sunflower.show {
+            opacity: 1;
+            transform: scale(1);
+            pointer-events: auto;
+            cursor: pointer;
+        }
+
+       .sunflower img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            filter: drop-shadow(0 15px 25px rgba(0,0,0,0.35));
+            animation: sway 3s ease-in-out infinite;
+        }
+
+        @keyframes sway {
+            0%, 100% { transform: rotate(0deg); }
+            50% { transform: rotate(3deg); }
+        }
+
+        /* === MENSAJE === */
+        .message {
+            position: absolute;
+            bottom: 60px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(255,255,255,0.96);
+            padding: 14px 28px;
+            border-radius: 30px;
+            font-size: clamp(18px, 5vw, 23px);
+            color: #151517;
+            opacity: 0;
+            box-shadow: 0 10px 28px rgba(0,0,0,0.22);
+            transition: opacity 0.8s ease;
+            z-index: 20;
+        }
+
+        .message.show { opacity: 1; }
+
+        .instructions {
+            position: absolute;
+            bottom: 20px;
+            font-size: clamp(14px, 4vw, 17px);
+            color: #fff;
+            font-family: Arial, sans-serif;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+        }
+
+        /* === CAÍDA DE LA CAJA === */
+        .gift-box.fall {
+            animation: fallDown 1.2s forwards ease-in;
+            pointer-events: none;
+        }
+
+        @keyframes fallDown {
+            0% { transform: translateY(0) rotateX(0) rotateZ(0); opacity: 1; }
+            100% { transform: translateY(600px) rotateZ(25deg); opacity: 0; }
+        }
+
+        /* === FUEGOS ARTIFICIALES === */
+        .fireworks-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        .firework {
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            box-shadow: 0 0 10px 2px rgba(255,255,255,0.8);
+            opacity: 0;
+        }
+
+        .firework.active {
+            animation: fireworkExplode 1.5s ease-out forwards;
+        }
+
+        @keyframes fireworkExplode {
+            0% {
+                transform: translate(0, 0) scale(1);
+                opacity: 1;
+            }
+            50% {
+                opacity: 1;
+            }
+            100% {
+                transform: translate(var(--tx), var(--ty)) scale(0);
+                opacity: 0;
+            }
+        }
+
+        .firework-particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            border-radius: 50%;
+            opacity: 0;
+        }
+
+        .firework-particle.active {
+            animation: particleTrail 1s ease-out forwards;
+        }
+
+        @keyframes particleTrail {
+            0% {
+                transform: translate(0, 0) scale(1);
+                opacity: 1;
+            }
+            100% {
+                transform: translate(var(--px), var(--py)) scale(0);
+                opacity: 0;
+            }
+        }
+
+        /* === TEXTO MENTIRAS === */
+        .mentiras-text {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: clamp(50px, 20vw, 80px);
+            font-weight: bold;
+            color: #ff0000;
+            text-shadow: 0 0 20px rgba(255, 0, 0, 0.7);
+            opacity: 0;
+            z-index: 1000;
+            pointer-events: none;
+            font-family: 'Dancing Script', cursive;
+        }
+
+        .mentiras-text.show {
+            animation: showMentiras 1s forwards;
+        }
+
+        @keyframes showMentiras {
+            0% { opacity: 0; transform: translate(-50%, -50%) scale(0.5); }
+            50% { opacity: 1; transform: translate(-50%, -50%) scale(1.2); }
+            100% { opacity: 0; transform: translate(-50%, -50%) scale(1); }
+        }
+
+        /* === CONTADOR REGRESIVO === */
+        .countdown {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: clamp(80px, 25vw, 120px);
+            font-weight: bold;
+            color: #ffd700;
+            text-shadow: 0 0 20px rgba(255, 215, 0, 0.7);
+            opacity: 0;
+            z-index: 1001;
+            pointer-events: none;
+            font-family: 'Dancing Script', cursive;
+        }
+
+        .countdown.show {
+            animation: pulseCountdown 1s infinite;
+        }
+
+        @keyframes pulseCountdown {
+            0%, 100% { transform: translate(-50%, -50%) scale(1); }
+            50% { transform: translate(-50%, -50%) scale(1.1); }
+        }
+
+        /* === MEDIA QUERIES PARA MÓVIL === */
+        @media (max-width: 480px) {
+            .scene {
+                transform: rotateX(58deg) scale(0.9);
+            }
+            
+            .message {
+                bottom: 50px;
+                padding: 12px 24px;
+            }
+            
+            .instructions {
+                bottom: 15px;
+            }
+            
+            /* Ajustar valores 3D para móviles */
+            .lid {
+                transform: rotateX(90deg) translateZ(140px);
+            }
+            
+            .gift-box.open .lid {
+                transform: rotateX(170deg) translateZ(140px);
+            }
+            
+            .front, .back, .left, .right {
+                transform: rotateY(0deg) translateZ(140px);
+            }
+            
+            .front  { transform: rotateY(0deg)   translateZ(140px); }
+            .back   { transform: rotateY(180deg) translateZ(140px); }
+            .left   { transform: rotateY(-90deg) translateZ(140px); }
+            .right  { transform: rotateY(90deg)  translateZ(140px); }
+        }
+
+        @media (max-width: 360px) {
+            .scene {
+                transform: rotateX(58deg) scale(0.8);
+            }
+            
+            .sunflower {
+                width: clamp(130px, 40vw, 150px);
+                height: clamp(190px, 55vw, 220px);
+            }
+            
+            /* Ajustar valores 3D para móviles pequeños */
+            .lid {
+                transform: rotateX(90deg) translateZ(120px);
+            }
+            
+            .gift-box.open .lid {
+                transform: rotateX(170deg) translateZ(120px);
+            }
+            
+            .front  { transform: rotateY(0deg)   translateZ(120px); }
+            .back   { transform: rotateY(180deg) translateZ(120px); }
+            .left   { transform: rotateY(-90deg) translateZ(120px); }
+            .right  { transform: rotateY(90deg)  translateZ(120px); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="scene">
+        <!-- CAJA -->
+        <div class="gift-box open" id="box">
+            <div class="box-face lid">
+                <div class="ribbon ribbon-h"></div>
+                <div class="ribbon ribbon-v"></div>
+                <div class="bow">
+                    <div class="bow-center"></div>
+                    <div class="bow-loop left"></div>
+                    <div class="bow-loop right"></div>
+                    <div class="bow-tail left"></div>
+                    <div class="bow-tail right"></div>
+                </div>
+            </div>
+
+            <div class="box-face base">
+                <div class="ribbon ribbon-h"></div>
+                <div class="ribbon ribbon-v"></div>
+            </div>
+
+            <div class="box-face front"><div class="ribbon ribbon-v"></div></div>
+            <div class="box-face back"><div class="ribbon ribbon-v"></div></div>
+            <div class="box-face left"><div class="ribbon ribbon-h"></div></div>
+            <div class="box-face right"><div class="ribbon ribbon-h"></div></div>
+        </div>
+
+        <!-- LISTÓN CENTRAL QUE CAE -->
+        <div class="center-ribbon" id="centerRibbon">
+            <img src="liston.png" alt="Listón decorativo">
+        </div>
+    </div>
+
+    <!-- imagen (mantenido fuera del scene) -->
+    <div class="sunflower-container">
+        <div class="sunflower" id="sunflower">
+            <img src="monotriste.png" alt="Girasol">
+        </div>
+    </div>
+
+    <!-- CONTENEDOR DE FUEGOS ARTIFICIALES -->
+    <div class="fireworks-container" id="fireworks"></div>
+
+    <!-- MENSAJE (aparece después de la caída) -->
+    <div class="message" id="message">
+       Olvide el regalo :(
+    </div>
+
+    <!-- TEXTO MENTIRAS -->
+    <div class="mentiras-text" id="mentirasText">Mentiras</div>
+
+    <!-- CONTADOR REGRESIVO -->
+    <div class="countdown" id="countdown">3</div>
+
+    <div class="instructions">Clic en la caja ⬆️</div>
+
+    <script>
+        const box = document.getElementById('box');
+        const centerRibbon = document.getElementById('centerRibbon');
+        const sunflower = document.getElementById('sunflower');
+        const message = document.getElementById('message');
+        const fireworksContainer = document.getElementById('fireworks');
+        const mentirasText = document.getElementById('mentirasText');
+        const countdown = document.getElementById('countdown');
+        let firstClick = true;
+        let sunflowerClicked = false;
+
+        function positionSunflowerAtBox() {
+            const boxRect = box.getBoundingClientRect();
+            const boxCenterX = boxRect.left + boxRect.width / 2;
+            const boxCenterY = boxRect.top + boxRect.height / 2;
+            
+            sunflower.style.position = 'absolute';
+            sunflower.style.left = boxCenterX - sunflower.offsetWidth / 2 + 'px';
+            sunflower.style.top = boxCenterY - sunflower.offsetHeight / 2 + 'px';
+        }
+
+        function showMentiras() {
+            mentirasText.classList.add('show');
+            setTimeout(() => {
+                mentirasText.classList.remove('show');
+            }, 1000);
+        }
+
+        function handleFirstSunflowerClick() {
+            if (sunflowerClicked) return;
+            
+            showMentiras();
+            
+            setTimeout(() => {
+                const sunflowerImg = sunflower.querySelector('img');
+                sunflowerImg.src = 'mentiras.png';
+                
+                let seconds = 3;
+                countdown.textContent = seconds;
+                countdown.classList.add('show');
+                
+                const countdownInterval = setInterval(() => {
+                    seconds--;
+                    countdown.textContent = seconds;
+                    
+                    if (seconds <= 0) {
+                        clearInterval(countdownInterval);
+                        window.location.href = 'https://www.google.com';
+                    }
+                }, 1000);
+                
+                sunflowerClicked = true;
+            }, 500);
+        }
+
+        box.addEventListener('click', function () {
+            if (firstClick) {
+                positionSunflowerAtBox();
+                box.classList.remove('open');
+                centerRibbon.style.opacity = '1';
+                
+                setTimeout(() => {
+                    box.classList.add('fall');
+                    centerRibbon.classList.add('fall');
+                    createFireworks();
+                }, 300);
+                
+                setTimeout(() => {
+                    sunflower.classList.add('show');
+                    message.classList.add('show');
+                    sunflower.addEventListener('click', handleFirstSunflowerClick);
+                }, 1500);
+                
+                firstClick = false;
+            }
+        });
+
+        window.addEventListener('resize', function() {
+            if (!firstClick) {
+                positionSunflowerAtBox();
+            }
+        });
+
+        function createFireworks() {
+            const colors = ['#ff0000', '#00ff00', '#0000ff', '#ffff00', '#ff00ff', '#00ffff'];
+            
+            for (let i = 0; i < 15; i++) {
+                setTimeout(() => {
+                    createFireworkExplosion(
+                        Math.random() * window.innerWidth,
+                        Math.random() * window.innerHeight / 2,
+                        colors[Math.floor(Math.random() * colors.length)]
+                    );
+                }, i * 150);
+            }
+        }
+
+        function createFireworkExplosion(x, y, color) {
+            const firework = document.createElement('div');
+            firework.className = 'firework';
+            firework.style.left = x + 'px';
+            firework.style.top = y + 'px';
+            firework.style.backgroundColor = color;
+            firework.style.boxShadow = `0 0 10px 2px ${color}`;
+            
+            const tx = (Math.random() - 0.5) * 100;
+            const ty = (Math.random() - 0.5) * 100;
+            firework.style.setProperty('--tx', tx + 'px');
+            firework.style.setProperty('--ty', ty + 'px');
+            
+            fireworksContainer.appendChild(firework);
+            
+            setTimeout(() => {
+                firework.classList.add('active');
+                createParticles(x, y, color);
+            }, 10);
+            
+            setTimeout(() => {
+                firework.remove();
+            }, 1600);
+        }
+
+        function createParticles(x, y, color) {
+            const particleCount = 30;
+            
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'firework-particle';
+                particle.style.left = x + 'px';
+                particle.style.top = y + 'px';
+                particle.style.backgroundColor = color;
+                
+                const angle = (i / particleCount) * Math.PI * 2;
+                const distance = 50 + Math.random() * 100;
+                const px = Math.cos(angle) * distance;
+                const py = Math.sin(angle) * distance;
+                
+                particle.style.setProperty('--px', px + 'px');
+                particle.style.setProperty('--py', py + 'px');
+                
+                fireworksContainer.appendChild(particle);
+                
+                setTimeout(() => {
+                    particle.classList.add('active');
+                }, Math.random() * 200);
+                
+                setTimeout(() => {
+                    particle.remove();
+                }, 1200);
+            }
+        }
+    </script>
+
+</body>
+</html>
