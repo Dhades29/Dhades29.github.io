@@ -1,675 +1,849 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Regalo :3</title>
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&display=swap');
-        
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        
-        body {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-            background: linear-gradient(to bottom, #1a1a2e, #16213e);
-            perspective: 1800px;
-            font-family: 'Dancing Script', cursive;
-            overflow: hidden;
-            cursor: pointer;
-        }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Para mi monita</title>
 
-        .scene {
-            position: relative;
-            width: clamp(280px, 85vw, 320px);
-            height: clamp(280px, 85vw, 320px);
-            transform-style: preserve-3d;
-            transform: rotateX(58deg) scale(1.1);
-        }
+  <!-- Fuentes -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Roboto:wght@300;400;500&family=Dancing+Script:wght@400;700&display=swap" rel="stylesheet">
 
-        /* === CAJA 3D === */
-        .gift-box {
-            position: absolute;
-            width: 100%;
-            height: 100%;
-            transform-style: preserve-3d;
-            cursor: pointer;
-            transition: transform 0.5s ease;
-        }
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
 
-        .gift-box.open {
-            transform: translateZ(-30px) scale(0.95);
-        }
+    body {
+      height: 100vh;
+      overflow: hidden;
+      background: #000;
+      font-family: 'Roboto', sans-serif;
+      color: white;
+    }
 
-        .box-face {
-            position: absolute;
-            background: #ffffff;
-            border: 1px solid #e0e0e0;
-            box-shadow: 
-                0 12px 35px rgba(0,0,0,0.18),
-                inset 0 0 25px rgba(255,255,255,0.9);
-            backface-visibility: hidden;
-        }
+    .bg {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at 20% 30%, #1a0033 0%, #000 70%);
+      animation: bgPulse 20s infinite alternate ease-in-out;
+      z-index: 0;
+    }
 
-        /* === TAPA === */
-        .lid {
-            width: 100%;
-            height: 100%;
-            background: linear-gradient(145deg, #ffffff, #e82728);
-            transform: rotateX(90deg) translateZ(160px);
-            transform-origin: bottom center;
-            transition: transform 1.4s cubic-bezier(0.2, 0.9, 0.2, 1);
-            border-radius: 10px 10px 0 0;
-            overflow: hidden;
-            z-index: 10;
-        }
+    @keyframes bgPulse {
+      0% { opacity: 0.6; }
+      100% { opacity: 0.9; }
+    }
 
-        .gift-box.open .lid {
-            transform: rotateX(170deg) translateZ(160px);
-            box-shadow: 0 -30px 50px rgba(0,0,0,0.35);
-        }
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at center, transparent 30%, rgba(0,0,0,0.7) 70%);
+      pointer-events: none;
+      z-index: 2;
+    }
 
-        /* === BASE === */
-        .base {
-            width: 100%;
-            height: 100%;
-            transform: translateZ(0);
-            background: #fdfdfd;
-            border-radius: 0 0 10px 10px;
-            box-shadow: inset 0 0 40px rgba(0,0,0,0.08);
-            z-index: 1;
-        }
+    .container {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 10;
+    }
 
-        /* === PAREDES === */
-        .front, .back, .left, .right {
-            width: 100%;
-            height: 50%;
-            top: 50%;
-            left: 0;
-            transition: all 1.2s ease 0.6s;
-        }
+    .play-btn {
+      width: 180px;
+      height: 180px;
+      background: rgba(255,255,255,0.08);
+      backdrop-filter: blur(10px);
+      border-radius: 50%;
+      border: 4px solid rgba(255,255,255,0.6);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      transition: all 0.8s cubic-bezier(0.175,0.885,0.32,1.275);
+      box-shadow: 0 0 60px rgba(255,255,255,0.3);
+    }
 
-        .front  { transform: rotateY(0deg)   translateZ(160px); }
-        .back   { transform: rotateY(180deg) translateZ(160px); }
-        .left   { transform: rotateY(-90deg) translateZ(160px); }
-        .right  { transform: rotateY(90deg)  translateZ(160px); }
+    .play-btn:hover {
+      transform: scale(1.12);
+      box-shadow: 0 0 100px rgba(255,255,255,0.6);
+    }
 
-        .gift-box.open .front  { transform: rotateX(-85deg)  translateZ(80px)  translateY(80px); }
-        .gift-box.open .back   { transform: rotateX(85deg)   translateZ(80px)  translateY(-80px); }
-        .gift-box.open .left   { transform: rotateX(-85deg)  rotateY(-90deg) translateZ(80px) translateY(80px); }
-        .gift-box.open .right  { transform: rotateX(-85deg)  rotateY(90deg)  translateZ(80px) translateY(80px); }
+    .play-icon {
+      width: 0;
+      height: 0;
+      border-left: 60px solid white;
+      border-top: 35px solid transparent;
+      border-bottom: 35px solid transparent;
+      margin-left: 12px;
+    }
 
-        .gift-box.open .front,
-        .gift-box.open .back,
-        .gift-box.open .left,
-        .gift-box.open .right {
-            opacity: 0.9;
-            box-shadow: 0 15px 30px rgba(0,0,0,0.25);
-        }
+    .slider-wrapper {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 80%;
+      max-width: 1200px;
+      height: 60vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      opacity: 0;
+      transition: opacity 1.5s ease;
+      z-index: 5;
+    }
 
-        /* === LISTÓN === */
-        .ribbon {
-            position: absolute;
-            background: linear-gradient(145deg, #e82728, #e82728);
-            box-shadow: 0 6px 18px rgba(200,0,0,0.35);
-            z-index: 10;
-        }
+    .slider-wrapper.active {
+      opacity: 1;
+    }
 
-        .ribbon-h { width: 100%; height: 55px; top: 50%; transform: translateY(-50%); }
-        .ribbon-v { width: 55px; height: 100%; left: 50%; transform: translateX(-50%); }
+    .animation-zone {
+      height: 35%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 20px;
+      background: rgba(255,255,255,0.05);
+      backdrop-filter: blur(8px);
+      position: relative;
+      overflow: hidden;
+    }
 
-        /* === MOÑO === */
-        .bow {
-            position: absolute;
-            width: 110px;
-            height: 75px;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            z-index: 11;
-            transition: all 1s ease 0.4s;
-        }
+    .anim-bg {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 20px;
+    }
 
-        .bow-center, .bow-loop, .bow-tail {
-            position: absolute;
-            background: #ff1744;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
-        }
+    .anim-move {
+      position: absolute;
+      height: 70px;
+      top: 50%;
+      transform: translateY(-50%);
+      left: -100px;
+    }
 
-        .bow-center {
-            width: 48px; height: 48px;
-            background: radial-gradient(circle, #ff3366 30%, #d50000 70%);
-            border-radius: 50%;
-            top: 50%; left: 50%;
-            transform: translate(-50%, -50%);
-        }
+    @keyframes moveAcross {
+      from { left: -120px; }
+      to { left: 100%; }
+    }
 
-        .bow-loop {
-            width: 75px; height: 55px;
-            background: linear-gradient(145deg, #ff4d6b, #ff1744);
-            border-radius: 50%;
-            top: 50%;
-            transform: translateY(-50%);
-        }
+    .slider {
+      height: 55%;
+      overflow: hidden;
+      border-radius: 20px;
+      background: rgba(0,0,0,0.6);
+      position: relative;
+    }
 
-        .bow-loop.left  { left: -42px; transform: translateY(-50%) rotate(-18deg); }
-        .bow-loop.right { right: -42px; transform: translateY(-50%) rotate(18deg); }
+    .slider-track {
+      display: flex;
+      height: 100%;
+      position: absolute;
+      left: 0;
+      top: 0;
+      will-change: transform;
+      animation: slideInfinite 20s linear infinite;
+    }
 
-        .bow-tail {
-            width: 28px; height: 75px;
-            bottom: -38px;
-        }
+    .slider img {
+      height: 100%;
+      width: auto;
+      margin-right: 20px;
+      border-radius: 16px;
+      filter: brightness(0.85) contrast(1.1);
+      object-fit: cover;
+      flex-shrink: 0;
+    }
 
-        .bow-tail.left  { left: 18px; transform: rotate(-28deg); }
-        .bow-tail.right { right: 18px; transform: rotate(28deg); }
+    @keyframes slideInfinite {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
 
-        .gift-box.open .bow {
-            transform: translate(-50%, -50%) translateY(-200px) rotateX(-90deg);
-            opacity: 0;
-        }
+    /* Cartas - contenedor principal */
+    .cards-wrapper {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 15;
+      opacity: 0;
+      transition: opacity 0.8s ease;
+      pointer-events: none;
+    }
 
-        /* === LISTÓN CENTRAL QUE CAE === */
-        .center-ribbon {
-            position: absolute;
-            width: 120px;
-            height: 260px;
-            top: 75%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            z-index: 12;
-            opacity: 0;
-            transition: opacity 0.5s ease;
-        }
+    .cards-wrapper.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
 
-        .center-ribbon img {
-            width: 100%;
-            height: 100%;
-            filter: drop-shadow(0 5px 15px rgba(255, 255, 255, 0.5));
-        }
+    /* Versión sin flechas (durante la canción) */
+    .card-simple {
+      width: 380px;
+      background: linear-gradient(145deg, #fff9f0 0%, #ffe6cc 100%);
+      border-radius: 28px;
+      box-shadow: 0 25px 50px rgba(0,0,0,0.4), 0 0 0 1px rgba(255,215,150,0.6), 0 0 0 5px rgba(255,200,100,0.2);
+      animation: floatCard 3s ease-in-out infinite;
+      position: relative;
+      cursor: pointer;
+    }
 
-        .gift-box.open ~ .center-ribbon {
-            opacity: 1;
-        }
+    /* Versión con flechas (al final) */
+    .card-with-arrows {
+      display: flex;
+      align-items: center;
+      gap: 30px;
+      background: transparent;
+    }
 
-        .center-ribbon.fall {
-            animation: ribbonFall 1.2s forwards ease-in;
-        }
+    .nav-arrow {
+      width: 55px;
+      height: 55px;
+      background: rgba(255,255,255,0.2);
+      backdrop-filter: blur(10px);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      border: 2px solid rgba(255,200,150,0.6);
+      color: #ffddbb;
+      font-size: 32px;
+      font-weight: bold;
+      user-select: none;
+      z-index: 20;
+    }
 
-        @keyframes ribbonFall {
-            0% { 
-                transform: translate(-50%, -50%) rotate(0deg);
-                opacity: 1;
-            }
-            100% { 
-                transform: translate(-50%, 600px) rotate(180deg);
-                opacity: 0;
-            }
-        }
+    .nav-arrow:hover {
+      background: rgba(255,200,150,0.4);
+      transform: scale(1.1);
+      border-color: #ffaa66;
+    }
 
-        /* === GIRASOL === */
-        .sunflower-container {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            pointer-events: none;
-            z-index: 100;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-        }
-        
-        .sunflower {
-            width: clamp(150px, 45vw, 180px);
-            height: clamp(220px, 65vw, 260px);
-            opacity: 0;
-            transform: translateY(100px) scale(0.5);
-            transition: all 2s cubic-bezier(0.2, 0.9, 0.1, 1);
-        }
+    .romantic-card {
+      width: 380px;
+      background: linear-gradient(145deg, #fff9f0 0%, #ffe6cc 100%);
+      border-radius: 28px;
+      box-shadow: 0 25px 50px rgba(0,0,0,0.4), 0 0 0 1px rgba(255,215,150,0.6), 0 0 0 5px rgba(255,200,100,0.2);
+      transition: all 0.4s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+      animation: floatCard 3s ease-in-out infinite;
+      position: relative;
+    }
 
-        .sunflower.show {
-            opacity: 1;
-            transform: scale(1);
-            pointer-events: auto;
-            cursor: pointer;
-        }
+    @keyframes floatCard {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+    }
 
-       .sunflower img {
-            width: 100%;
-            height: 100%;
-            object-fit: contain;
-            filter: drop-shadow(0 15px 25px rgba(0,0,0,0.35));
-            animation: sway 3s ease-in-out infinite;
-        }
+    .close-card-x {
+      position: absolute;
+      top: 12px;
+      left: 15px;
+      width: 32px;
+      height: 32px;
+      background: rgba(0,0,0,0.5);
+      backdrop-filter: blur(4px);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: #ffddbb;
+      font-size: 20px;
+      font-weight: bold;
+      transition: all 0.3s ease;
+      z-index: 25;
+      font-family: monospace;
+      border: 1px solid rgba(255,200,150,0.5);
+    }
 
-        @keyframes sway {
-            0%, 100% { transform: rotate(0deg); }
-            50% { transform: rotate(3deg); }
-        }
+    .close-card-x:hover {
+      background: rgba(180, 60, 50, 0.8);
+      color: white;
+      transform: scale(1.1);
+    }
 
-        /* === MENSAJE === */
-        .message {
-            position: absolute;
-            bottom: 60px;
-            left: 50%;
-            transform: translateX(-50%);
-            background: rgba(255,255,255,0.96);
-            padding: 14px 28px;
-            border-radius: 30px;
-            font-size: clamp(18px, 5vw, 23px);
-            color: #151517;
-            opacity: 0;
-            box-shadow: 0 10px 28px rgba(0,0,0,0.22);
-            transition: opacity 0.8s ease;
-            z-index: 20;
-        }
+    .card-inner {
+      padding: 35px 28px 40px 28px;
+      position: relative;
+    }
 
-        .message.show { opacity: 1; }
+    .card-heart {
+      position: absolute;
+      top: 18px;
+      right: 22px;
+      font-size: 32px;
+      opacity: 0.8;
+      animation: heartbeat 1.5s ease infinite;
+    }
 
-        .instructions {
-            position: absolute;
-            bottom: 20px;
-            font-size: clamp(14px, 4vw, 17px);
-            color: #fff;
-            font-family: Arial, sans-serif;
-            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
-        }
+    @keyframes heartbeat {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.2); }
+    }
 
-        /* === CAÍDA DE LA CAJA === */
-        .gift-box.fall {
-            animation: fallDown 1.2s forwards ease-in;
-            pointer-events: none;
-        }
+    .card-title {
+      font-family: 'Dancing Script', cursive;
+      font-size: 32px;
+      font-weight: bold;
+      color: #b33b2c;
+      text-align: center;
+      border-bottom: 2px dashed #ffb347;
+      display: inline-block;
+      width: auto;
+      margin-bottom: 20px;
+      padding-bottom: 8px;
+    }
 
-        @keyframes fallDown {
-            0% { transform: translateY(0) rotateX(0) rotateZ(0); opacity: 1; }
-            100% { transform: translateY(600px) rotateZ(25deg); opacity: 0; }
-        }
+    .card-message {
+      font-family: 'Roboto', sans-serif;
+      font-size: 16px;
+      line-height: 1.7;
+      color: #4a2a1e;
+      margin: 25px 0;
+      min-height: 200px;
+      background: rgba(255,245,220,0.7);
+      padding: 18px;
+      border-radius: 18px;
+      font-weight: 500;
+      text-align: center;
+    }
 
-        /* === FUEGOS ARTIFICIALES === */
-        .fireworks-container {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            pointer-events: none;
-            z-index: 5;
-        }
+    .card-footer {
+      margin-top: 20px;
+      text-align: right;
+      font-family: 'Dancing Script', cursive;
+      font-size: 20px;
+      color: #b33b2c;
+      border-top: 1px solid #ffcc88;
+      padding-top: 12px;
+      font-style: italic;
+    }
 
-        .firework {
-            position: absolute;
-            width: 6px;
-            height: 6px;
-            border-radius: 50%;
-            box-shadow: 0 0 10px 2px rgba(255,255,255,0.8);
-            opacity: 0;
-        }
+    .card-indicator {
+      text-align: center;
+      margin-top: 20px;
+      font-family: 'Roboto', sans-serif;
+      font-size: 14px;
+      color: #ffddbb;
+      background: rgba(0,0,0,0.6);
+      padding: 6px 16px;
+      border-radius: 30px;
+      display: inline-block;
+    }
 
-        .firework.active {
-            animation: fireworkExplode 1.5s ease-out forwards;
-        }
+    .cards-container-end {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
 
-        @keyframes fireworkExplode {
-            0% {
-                transform: translate(0, 0) scale(1);
-                opacity: 1;
-            }
-            50% {
-                opacity: 1;
-            }
-            100% {
-                transform: translate(var(--tx), var(--ty)) scale(0);
-                opacity: 0;
-            }
-        }
+    @media (max-width: 800px) {
+      .romantic-card, .card-simple { width: 300px; }
+      .nav-arrow { width: 45px; height: 45px; font-size: 26px; }
+      .card-message { font-size: 14px; min-height: 180px; }
+      .card-title { font-size: 26px; }
+    }
 
-        .firework-particle {
-            position: absolute;
-            width: 4px;
-            height: 4px;
-            border-radius: 50%;
-            opacity: 0;
-        }
+    @media (max-width: 550px) {
+      .romantic-card, .card-simple { width: 260px; }
+      .card-with-arrows { gap: 15px; }
+      .nav-arrow { width: 38px; height: 38px; font-size: 22px; }
+    }
 
-        .firework-particle.active {
-            animation: particleTrail 1s ease-out forwards;
-        }
+    @keyframes cardFlipOut {
+      0% { opacity: 1; transform: scale(1) rotateY(0deg); }
+      100% { opacity: 0; transform: scale(0.8) rotateY(-15deg); }
+    }
 
-        @keyframes particleTrail {
-            0% {
-                transform: translate(0, 0) scale(1);
-                opacity: 1;
-            }
-            100% {
-                transform: translate(var(--px), var(--py)) scale(0);
-                opacity: 0;
-            }
-        }
+    @keyframes cardFlipIn {
+      0% { opacity: 0; transform: scale(0.8) rotateY(15deg); }
+      100% { opacity: 1; transform: scale(1) rotateY(0deg); }
+    }
 
-        /* === TEXTO MENTIRAS === */
-        .mentiras-text {
-            position: fixed;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            font-size: clamp(50px, 20vw, 80px);
-            font-weight: bold;
-            color: #ff0000;
-            text-shadow: 0 0 20px rgba(255, 0, 0, 0.7);
-            opacity: 0;
-            z-index: 1000;
-            pointer-events: none;
-            font-family: 'Dancing Script', cursive;
-        }
+    .card-flip-out { animation: cardFlipOut 0.25s ease forwards; }
+    .card-flip-in { animation: cardFlipIn 0.3s ease forwards; }
+    .card-closing { animation: cardCloseOut 0.3s ease forwards; }
 
-        .mentiras-text.show {
-            animation: showMentiras 1s forwards;
-        }
+    @keyframes cardCloseOut {
+      0% { opacity: 1; transform: scale(1) rotate(0deg); }
+      100% { opacity: 0; transform: scale(0.5) rotate(-10deg); }
+    }
 
-        @keyframes showMentiras {
-            0% { opacity: 0; transform: translate(-50%, -50%) scale(0.5); }
-            50% { opacity: 1; transform: translate(-50%, -50%) scale(1.2); }
-            100% { opacity: 0; transform: translate(-50%, -50%) scale(1); }
-        }
+    .brief-message {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: rgba(0,0,0,0.9);
+      backdrop-filter: blur(20px);
+      padding: 40px 80px;
+      border-radius: 60px;
+      z-index: 1000;
+      font-family: 'Dancing Script', cursive;
+      font-size: 3rem;
+      color: #ffddbb;
+      text-align: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.5s ease;
+      white-space: nowrap;
+      border: 2px solid rgba(255,200,150,0.6);
+    }
 
-        /* === CONTADOR REGRESIVO === */
-        .countdown {
-            position: fixed;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            font-size: clamp(80px, 25vw, 120px);
-            font-weight: bold;
-            color: #ffd700;
-            text-shadow: 0 0 20px rgba(255, 215, 0, 0.7);
-            opacity: 0;
-            z-index: 1001;
-            pointer-events: none;
-            font-family: 'Dancing Script', cursive;
-        }
+    .brief-message.show { opacity: 1; }
 
-        .countdown.show {
-            animation: pulseCountdown 1s infinite;
-        }
+    @media (max-width: 600px) {
+      .brief-message { font-size: 1.8rem; padding: 20px 40px; white-space: nowrap; }
+    }
 
-        @keyframes pulseCountdown {
-            0%, 100% { transform: translate(-50%, -50%) scale(1); }
-            50% { transform: translate(-50%, -50%) scale(1.1); }
-        }
+    .ending-buttons {
+      position: fixed;
+      bottom: 40px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 20px;
+      z-index: 1000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.5s ease;
+    }
 
-        /* === MEDIA QUERIES PARA MÓVIL === */
-        @media (max-width: 480px) {
-            .scene {
-                transform: rotateX(58deg) scale(0.9);
-            }
-            
-            .message {
-                bottom: 50px;
-                padding: 12px 24px;
-            }
-            
-            .instructions {
-                bottom: 15px;
-            }
-            
-            /* Ajustar valores 3D para móviles */
-            .lid {
-                transform: rotateX(90deg) translateZ(140px);
-            }
-            
-            .gift-box.open .lid {
-                transform: rotateX(170deg) translateZ(140px);
-            }
-            
-            .front, .back, .left, .right {
-                transform: rotateY(0deg) translateZ(140px);
-            }
-            
-            .front  { transform: rotateY(0deg)   translateZ(140px); }
-            .back   { transform: rotateY(180deg) translateZ(140px); }
-            .left   { transform: rotateY(-90deg) translateZ(140px); }
-            .right  { transform: rotateY(90deg)  translateZ(140px); }
-        }
+    .ending-buttons.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
 
-        @media (max-width: 360px) {
-            .scene {
-                transform: rotateX(58deg) scale(0.8);
-            }
-            
-            .sunflower {
-                width: clamp(130px, 40vw, 150px);
-                height: clamp(190px, 55vw, 220px);
-            }
-            
-            /* Ajustar valores 3D para móviles pequeños */
-            .lid {
-                transform: rotateX(90deg) translateZ(120px);
-            }
-            
-            .gift-box.open .lid {
-                transform: rotateX(170deg) translateZ(120px);
-            }
-            
-            .front  { transform: rotateY(0deg)   translateZ(120px); }
-            .back   { transform: rotateY(180deg) translateZ(120px); }
-            .left   { transform: rotateY(-90deg) translateZ(120px); }
-            .right  { transform: rotateY(90deg)  translateZ(120px); }
-        }
-    </style>
+    .end-btn {
+      padding: 12px 28px;
+      background: rgba(255,255,255,0.15);
+      backdrop-filter: blur(10px);
+      border: 2px solid rgba(255,200,150,0.8);
+      border-radius: 50px;
+      color: #ffddbb;
+      font-family: 'Roboto', sans-serif;
+      font-size: 16px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .end-btn:hover {
+      background: rgba(255,200,150,0.3);
+      transform: scale(1.05);
+      border-color: #ffaa66;
+    }
+
+    .end-btn.close-btn {
+      background: rgba(180, 60, 50, 0.3);
+      border-color: rgba(255, 100, 80, 0.6);
+    }
+
+    .end-btn.show-all-btn {
+      background: rgba(100, 150, 200, 0.3);
+      border-color: rgba(100, 200, 255, 0.6);
+    }
+  </style>
 </head>
+
 <body>
 
-    <div class="scene">
-        <!-- CAJA -->
-        <div class="gift-box open" id="box">
-            <div class="box-face lid">
-                <div class="ribbon ribbon-h"></div>
-                <div class="ribbon ribbon-v"></div>
-                <div class="bow">
-                    <div class="bow-center"></div>
-                    <div class="bow-loop left"></div>
-                    <div class="bow-loop right"></div>
-                    <div class="bow-tail left"></div>
-                    <div class="bow-tail right"></div>
-                </div>
-            </div>
+  <div class="bg"></div>
+  <div class="overlay"></div>
 
-            <div class="box-face base">
-                <div class="ribbon ribbon-h"></div>
-                <div class="ribbon ribbon-v"></div>
-            </div>
-
-            <div class="box-face front"><div class="ribbon ribbon-v"></div></div>
-            <div class="box-face back"><div class="ribbon ribbon-v"></div></div>
-            <div class="box-face left"><div class="ribbon ribbon-h"></div></div>
-            <div class="box-face right"><div class="ribbon ribbon-h"></div></div>
-        </div>
-
-        <!-- LISTÓN CENTRAL QUE CAE -->
-        <div class="center-ribbon" id="centerRibbon">
-            <img src="liston.png" alt="Listón decorativo">
-        </div>
+  <div class="container">
+    <div class="play-btn" id="playBtn">
+      <div class="play-icon"></div>
     </div>
+  </div>
 
-    <!-- imagen (mantenido fuera del scene) -->
-    <div class="sunflower-container">
-        <div class="sunflower" id="sunflower">
-            <img src="monotriste.png" alt="Girasol">
+  <div class="slider-wrapper" id="sliderWrapper">
+    <div class="animation-zone">
+      <img class="anim-bg" src="https://images.unsplash.com/photo-1667356774670-55266d57ebba?fm=jpg&q=60&w=3000&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8N3x8Zm9uZG8lMjBlc3RyZWxsYWRvfGVufDB8fDB8fHww" alt="background">
+      <img class="anim-move" id="animMove" src="mono1.png" alt="moving element">
+    </div>
+    <div class="slider">
+      <div class="slider-track" id="sliderTrack">
+        <img src="monofeliz.png" alt="scenery">
+        <img src="monocorazon.png" alt="scenery">
+        <img src="monocorazonmanos.png" alt="scenery">
+        <img src="monodormido.png" alt="scenery">
+        <img src="monosoñando.png" alt="scenery">
+        <img src="monoflor.png" alt="scenery">
+        <img src="monofloratardecer.png" alt="scenery">
+        <img src="2monosatardecer.png" alt="scenery">
+        <img src="monofeliz.png" alt="scenery">
+        <img src="monocorazon.png" alt="scenery">
+        <img src="monocorazonmanos.png" alt="scenery">
+        <img src="monodormido.png" alt="scenery">
+        <img src="monosoñando.png" alt="scenery">
+        <img src="monoflor.png" alt="scenery">
+        <img src="monofloratardecer.png" alt="scenery">
+        <img src="2monosatardecer.png" alt="scenery">
+      </div>
+    </div>
+  </div>
+
+  <!-- Contenedor para cartas durante la canción (SIN FLECHAS) -->
+  <div class="cards-wrapper" id="cardsWrapper">
+    <div class="card-simple" id="simpleCard">
+      <div class="close-card-x" id="closeCardX">✕</div>
+      <div class="card-inner">
+        <div class="card-heart">❤️</div>
+        <div style="text-align: center;">
+          <div class="card-title" id="cardTitle"></div>
         </div>
+        <div class="card-message" id="cardMessage"></div>
+        <div class="card-footer" id="cardFooter"></div>
+      </div>
     </div>
+  </div>
 
-    <!-- CONTENEDOR DE FUEGOS ARTIFICIALES -->
-    <div class="fireworks-container" id="fireworks"></div>
-
-    <!-- MENSAJE (aparece después de la caída) -->
-    <div class="message" id="message">
-       Olvide el regalo :(
+  <!-- Contenedor para cartas al final (CON FLECHAS) - Inicialmente oculto -->
+  <div class="cards-wrapper" id="cardsWrapperEnd" style="opacity: 0; pointer-events: none;">
+    <div class="card-with-arrows">
+      <div class="nav-arrow" id="arrowLeftEnd">◀</div>
+      <div class="romantic-card" id="romanticCardEnd">
+        <div class="close-card-x" id="closeCardXEnd">✕</div>
+        <div class="card-inner">
+          <div class="card-heart">❤️</div>
+          <div style="text-align: center;">
+            <div class="card-title" id="cardTitleEnd"></div>
+          </div>
+          <div class="card-message" id="cardMessageEnd"></div>
+          <div class="card-footer" id="cardFooterEnd"></div>
+        </div>
+      </div>
+      <div class="nav-arrow" id="arrowRightEnd">▶</div>
     </div>
+    <div style="text-align: center; margin-top: 20px;">
+      <div class="card-indicator" id="cardIndicatorEnd">Carta 1 de 5</div>
+    </div>
+  </div>
 
-    <!-- TEXTO MENTIRAS -->
-    <div class="mentiras-text" id="mentirasText">Mentiras</div>
+  <div class="brief-message" id="briefMessage">I love Your Eyes ❤️</div>
+  <div class="ending-buttons" id="endingButtons">
+    <button class="end-btn close-btn" id="closeEndBtn">✖ Cerrar</button>
+    <button class="end-btn show-all-btn" id="showAllCardsBtn">📖 Ver todas las cartas</button>
+  </div>
 
-    <!-- CONTADOR REGRESIVO -->
-    <div class="countdown" id="countdown">3</div>
+  <audio id="music">
+    <source src="solecito.mp3" type="audio/mpeg">
+  </audio>
 
-    <div class="instructions">Clic en la caja ⬆️</div>
-
-    <script>
-        const box = document.getElementById('box');
-        const centerRibbon = document.getElementById('centerRibbon');
-        const sunflower = document.getElementById('sunflower');
-        const message = document.getElementById('message');
-        const fireworksContainer = document.getElementById('fireworks');
-        const mentirasText = document.getElementById('mentirasText');
-        const countdown = document.getElementById('countdown');
-        let firstClick = true;
-        let sunflowerClicked = false;
-
-        function positionSunflowerAtBox() {
-            const boxRect = box.getBoundingClientRect();
-            const boxCenterX = boxRect.left + boxRect.width / 2;
-            const boxCenterY = boxRect.top + boxRect.height / 2;
-            
-            sunflower.style.position = 'absolute';
-            sunflower.style.left = boxCenterX - sunflower.offsetWidth / 2 + 'px';
-            sunflower.style.top = boxCenterY - sunflower.offsetHeight / 2 + 'px';
+  <script>
+    // Elementos DOM
+    const playBtn = document.getElementById('playBtn');
+    const sliderWrapper = document.getElementById('sliderWrapper');
+    const music = document.getElementById('music');
+    const animMove = document.getElementById('animMove');
+    const sliderTrack = document.getElementById('sliderTrack');
+    const endingButtons = document.getElementById('endingButtons');
+    const closeEndBtn = document.getElementById('closeEndBtn');
+    const showAllCardsBtn = document.getElementById('showAllCardsBtn');
+    const briefMessage = document.getElementById('briefMessage');
+    
+    // Elementos de cartas durante canción (sin flechas)
+    const cardsWrapper = document.getElementById('cardsWrapper');
+    const simpleCard = document.getElementById('simpleCard');
+    const closeCardX = document.getElementById('closeCardX');
+    const cardTitle = document.getElementById('cardTitle');
+    const cardMessage = document.getElementById('cardMessage');
+    const cardFooter = document.getElementById('cardFooter');
+    
+    // Elementos de cartas al final (con flechas)
+    const cardsWrapperEnd = document.getElementById('cardsWrapperEnd');
+    const romanticCardEnd = document.getElementById('romanticCardEnd');
+    const closeCardXEnd = document.getElementById('closeCardXEnd');
+    const cardTitleEnd = document.getElementById('cardTitleEnd');
+    const cardMessageEnd = document.getElementById('cardMessageEnd');
+    const cardFooterEnd = document.getElementById('cardFooterEnd');
+    const arrowLeftEnd = document.getElementById('arrowLeftEnd');
+    const arrowRightEnd = document.getElementById('arrowRightEnd');
+    const cardIndicatorEnd = document.getElementById('cardIndicatorEnd');
+    
+    // Datos de las 5 cartas
+    const cardsData = [
+      {
+        title: "Para ti ✨",
+        message: "Su voz es mi melodia favorita,\nme da felicidad y alegria.\nCada momento a tu lado es mágico. 💕",
+        footer: "Con cariño, el monito de su vida"
+      },
+      {
+        title: "Mi razón 🌹",
+        message: "Desde que nos llevamos asi,\nel mundo tiene más color.\nSus ojos un sueño hecho realidad, \n2 galaxias en las que me perdi completamente.🌟",
+        footer: "I wanna be yours, la adoro✨"
+      },
+      {
+        title: "Eres mi sol ☀️",
+        message: "Es el sol que despierta mi alegria, \nla luz que motiva mis dias, \nquiero estar con usted para que el tiempo se detenga \ny poder contemplarnos con la mirada🌻",
+        footer: "La quiero, mi sol"
+      },
+      {
+        title: "Mi razón para cuidar",
+        message: "Quiero cuidarla en cada amanecer,\ncuidarla en cada atardecer,\nreír con usted, soñar con usted,\ny un día caminar de su mano.\n\n💕 Es mi lugar seguro. 💕",
+        footer: "Para siempre 🙈"
+      },
+      {
+        title: "Mi universo 🌌",
+        message: "Me enamore antes de mirarla de frente, \nme enamore antes de tomarnos de la manos, \nme enamore porque senti que eras mi persona, \nes la mejor coincidencia que me pudo pasar \npor favor quedese conmigo🥺.\n\n🌠 Gracias por existir. 🌠",
+        footer: "Mi presente mas hermoso y mi futuro más soñado ✨"
+      }
+    ];
+    
+    let currentCardIndex = 0;
+    let currentCardIndexEnd = 0;
+    let isChangingCard = false;
+    let isClosing = false;
+    let isEnded = false;
+    let cardTimeouts = [];
+    let musicDuration = 0;
+    let cardsShownDuringSong = false;
+    
+    // Momentos de la canción para cada carta (20%, 35%, 50%, 65%, 80%)
+    const cardMoments = [0.20, 0.35, 0.50, 0.65, 0.80];
+    
+    // Función para actualizar contenido de carta simple (durante canción)
+    function updateSimpleCardContent(index) {
+      const data = cardsData[index];
+      cardTitle.textContent = data.title;
+      cardMessage.innerHTML = data.message.replace(/\n/g, '<br>');
+      cardFooter.textContent = data.footer;
+    }
+    
+    // Función para actualizar contenido de carta con flechas (final)
+    function updateEndCardContent(index) {
+      const data = cardsData[index];
+      cardTitleEnd.textContent = data.title;
+      cardMessageEnd.innerHTML = data.message.replace(/\n/g, '<br>');
+      cardFooterEnd.textContent = data.footer;
+      cardIndicatorEnd.textContent = `Carta ${index + 1} de ${cardsData.length}`;
+    }
+    
+    // Mostrar carta simple durante la canción
+    function showCardDuringSong(index) {
+      if (isClosing || isEnded) return;
+      
+      updateSimpleCardContent(index);
+      
+      if (!cardsWrapper.classList.contains('visible')) {
+        cardsWrapper.classList.add('visible');
+      }
+      
+      // Pequeña animación de entrada
+      simpleCard.style.animation = 'none';
+      simpleCard.offsetHeight;
+      simpleCard.style.animation = 'floatCard 3s ease-in-out infinite';
+    }
+    
+    // Cerrar carta durante canción
+    function closeCardDuringSong() {
+      if (isClosing) return;
+      if (!cardsWrapper.classList.contains('visible')) return;
+      
+      isClosing = true;
+      simpleCard.classList.add('card-closing');
+      
+      setTimeout(() => {
+        cardsWrapper.classList.remove('visible');
+        simpleCard.classList.remove('card-closing');
+        isClosing = false;
+      }, 280);
+    }
+    
+    // Mostrar todas las cartas al final (CON FLECHAS)
+    function showAllCardsWithArrows() {
+      // Ocultar carta simple si está visible
+      if (cardsWrapper.classList.contains('visible')) {
+        cardsWrapper.classList.remove('visible');
+      }
+      
+      // Mostrar contenedor de cartas con flechas
+      cardsWrapperEnd.style.opacity = '1';
+      cardsWrapperEnd.style.pointerEvents = 'auto';
+      cardsWrapperEnd.style.transition = 'opacity 0.8s ease';
+      
+      // Resetear a la primera carta
+      currentCardIndexEnd = 0;
+      updateEndCardContent(0);
+    }
+    
+    // Cambiar carta en el modo final (con flechas)
+    function changeEndCard(direction) {
+      if (isChangingCard) return;
+      
+      let newIndex = currentCardIndexEnd + direction;
+      if (newIndex < 0) newIndex = cardsData.length - 1;
+      if (newIndex >= cardsData.length) newIndex = 0;
+      if (newIndex === currentCardIndexEnd) return;
+      
+      isChangingCard = true;
+      romanticCardEnd.classList.add('card-flip-out');
+      
+      setTimeout(() => {
+        currentCardIndexEnd = newIndex;
+        updateEndCardContent(currentCardIndexEnd);
+        romanticCardEnd.classList.remove('card-flip-out');
+        romanticCardEnd.classList.add('card-flip-in');
+        
+        setTimeout(() => {
+          romanticCardEnd.classList.remove('card-flip-in');
+          isChangingCard = false;
+        }, 280);
+      }, 240);
+    }
+    
+    // Cerrar cartas del final
+    function closeEndCards() {
+      cardsWrapperEnd.style.opacity = '0';
+      cardsWrapperEnd.style.pointerEvents = 'none';
+    }
+    
+    // Limpiar timeouts programados
+    function clearAllTimeouts() {
+      cardTimeouts.forEach(timeout => clearTimeout(timeout));
+      cardTimeouts = [];
+    }
+    
+    // Programar aparición de cartas durante la canción
+    function scheduleCardAppearances() {
+      clearAllTimeouts();
+      
+      if (!musicDuration || musicDuration <= 0 || isNaN(musicDuration)) return;
+      
+      for (let i = 0; i < cardMoments.length; i++) {
+        const moment = cardMoments[i];
+        const delay = musicDuration * moment * 1000;
+        
+        const timeout = setTimeout(() => {
+          if (!music.paused && !music.ended && !isEnded) {
+            showCardDuringSong(i);
+          }
+        }, delay);
+        
+        cardTimeouts.push(timeout);
+      }
+    }
+    
+    // Eventos para cartas con flechas (final)
+    arrowLeftEnd.addEventListener('click', () => {
+      changeEndCard(-1);
+    });
+    
+    arrowRightEnd.addEventListener('click', () => {
+      changeEndCard(1);
+    });
+    
+    closeCardXEnd.addEventListener('click', (e) => {
+      e.stopPropagation();
+      closeEndCards();
+    });
+    
+    // Evento para cerrar carta simple durante canción
+    closeCardX.addEventListener('click', (e) => {
+      e.stopPropagation();
+      closeCardDuringSong();
+    });
+    
+    // Botones del final
+    closeEndBtn.addEventListener('click', () => {
+      endingButtons.classList.remove('visible');
+    });
+    
+    showAllCardsBtn.addEventListener('click', () => {
+      showAllCardsWithArrows();
+    });
+    
+    // Mostrar mensaje breve y luego botones
+    function showBriefMessageAndButtons() {
+      briefMessage.classList.add('show');
+      setTimeout(() => {
+        briefMessage.classList.remove('show');
+        endingButtons.classList.add('visible');
+      }, 3000);
+    }
+    
+    // Iniciar reproducción
+    function startPlayback() {
+      music.play().catch(e => console.log('Audio error:', e));
+      playBtn.style.display = 'none';
+      sliderWrapper.classList.add('active');
+      isEnded = false;
+      endingButtons.classList.remove('visible');
+      briefMessage.classList.remove('show');
+      
+      // Ocultar ambos contenedores de cartas
+      cardsWrapper.classList.remove('visible');
+      cardsWrapperEnd.style.opacity = '0';
+      cardsWrapperEnd.style.pointerEvents = 'none';
+      isClosing = false;
+      
+      if (music.duration && isFinite(music.duration) && music.duration > 0) {
+        musicDuration = music.duration;
+        scheduleCardAppearances();
+      } else {
+        music.addEventListener('loadedmetadata', () => {
+          musicDuration = music.duration;
+          scheduleCardAppearances();
+        }, { once: true });
+      }
+      
+      const setAnimDuration = (duration) => {
+        if (duration && isFinite(duration)) {
+          animMove.style.animation = `moveAcross ${duration}s linear forwards`;
         }
-
-        function showMentiras() {
-            mentirasText.classList.add('show');
-            setTimeout(() => {
-                mentirasText.classList.remove('show');
-            }, 1000);
-        }
-
-        function handleFirstSunflowerClick() {
-            if (sunflowerClicked) return;
-            
-            showMentiras();
-            
-            setTimeout(() => {
-                const sunflowerImg = sunflower.querySelector('img');
-                sunflowerImg.src = 'mentiras.png';
-                
-                let seconds = 3;
-                countdown.textContent = seconds;
-                countdown.classList.add('show');
-                
-                const countdownInterval = setInterval(() => {
-                    seconds--;
-                    countdown.textContent = seconds;
-                    
-                    if (seconds <= 0) {
-                        clearInterval(countdownInterval);
-                        window.location.href = 'cartas.html';
-                    }
-                }, 1000);
-                
-                sunflowerClicked = true;
-            }, 500);
-        }
-
-        box.addEventListener('click', function () {
-            if (firstClick) {
-                positionSunflowerAtBox();
-                box.classList.remove('open');
-                centerRibbon.style.opacity = '1';
-                
-                setTimeout(() => {
-                    box.classList.add('fall');
-                    centerRibbon.classList.add('fall');
-                    createFireworks();
-                }, 300);
-                
-                setTimeout(() => {
-                    sunflower.classList.add('show');
-                    message.classList.add('show');
-                    sunflower.addEventListener('click', handleFirstSunflowerClick);
-                }, 1500);
-                
-                firstClick = false;
-            }
-        });
-
-        window.addEventListener('resize', function() {
-            if (!firstClick) {
-                positionSunflowerAtBox();
-            }
-        });
-
-        function createFireworks() {
-            const colors = ['#ff0000', '#00ff00', '#0000ff', '#ffff00', '#ff00ff', '#00ffff'];
-            
-            for (let i = 0; i < 15; i++) {
-                setTimeout(() => {
-                    createFireworkExplosion(
-                        Math.random() * window.innerWidth,
-                        Math.random() * window.innerHeight / 2,
-                        colors[Math.floor(Math.random() * colors.length)]
-                    );
-                }, i * 150);
-            }
-        }
-
-        function createFireworkExplosion(x, y, color) {
-            const firework = document.createElement('div');
-            firework.className = 'firework';
-            firework.style.left = x + 'px';
-            firework.style.top = y + 'px';
-            firework.style.backgroundColor = color;
-            firework.style.boxShadow = `0 0 10px 2px ${color}`;
-            
-            const tx = (Math.random() - 0.5) * 100;
-            const ty = (Math.random() - 0.5) * 100;
-            firework.style.setProperty('--tx', tx + 'px');
-            firework.style.setProperty('--ty', ty + 'px');
-            
-            fireworksContainer.appendChild(firework);
-            
-            setTimeout(() => {
-                firework.classList.add('active');
-                createParticles(x, y, color);
-            }, 10);
-            
-            setTimeout(() => {
-                firework.remove();
-            }, 1600);
-        }
-
-        function createParticles(x, y, color) {
-            const particleCount = 30;
-            
-            for (let i = 0; i < particleCount; i++) {
-                const particle = document.createElement('div');
-                particle.className = 'firework-particle';
-                particle.style.left = x + 'px';
-                particle.style.top = y + 'px';
-                particle.style.backgroundColor = color;
-                
-                const angle = (i / particleCount) * Math.PI * 2;
-                const distance = 50 + Math.random() * 100;
-                const px = Math.cos(angle) * distance;
-                const py = Math.sin(angle) * distance;
-                
-                particle.style.setProperty('--px', px + 'px');
-                particle.style.setProperty('--py', py + 'px');
-                
-                fireworksContainer.appendChild(particle);
-                
-                setTimeout(() => {
-                    particle.classList.add('active');
-                }, Math.random() * 200);
-                
-                setTimeout(() => {
-                    particle.remove();
-                }, 1200);
-            }
-        }
-    </script>
-
+      };
+      
+      if (music.duration && isFinite(music.duration)) {
+        setAnimDuration(music.duration);
+      } else {
+        music.addEventListener('loadedmetadata', () => {
+          setAnimDuration(music.duration);
+        }, { once: true });
+      }
+    }
+    
+    playBtn.addEventListener('click', () => {
+      startPlayback();
+    });
+    
+    music.addEventListener('ended', () => {
+      isEnded = true;
+      clearAllTimeouts();
+      sliderWrapper.classList.remove('active');
+      
+      // Ocultar carta simple si está visible
+      if (cardsWrapper.classList.contains('visible')) {
+        cardsWrapper.classList.remove('visible');
+      }
+      
+      showBriefMessageAndButtons();
+    });
+    
+    // Inicializar contenido
+    updateSimpleCardContent(0);
+    updateEndCardContent(0);
+    sliderTrack.style.animation = 'slideInfinite 20s linear infinite';
+    
+    console.log('💌 Durante la canción: las cartas aparecen SIN FLECHAS en diferentes momentos 💌');
+    console.log('💌 Al final: al hacer clic en "Ver todas las cartas" se muestran las 5 cartas CON FLECHAS funcionales 💌');
+  </script>
 </body>
 </html>
